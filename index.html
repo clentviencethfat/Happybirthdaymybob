@@ -447,7 +447,7 @@
         <div id="welcomeEnvelope" class="welcome-envelope">
           <div class="envelope-flap-top"></div>
           <div class="envelope-card-peek">
-            <span class="font-script text-2xl text-pink-600">For You, My Love</span>
+            <span class="font-script text-2xl text-pink-600">For You, My Bob</span>
             <span class="text-xs uppercase tracking-widest text-berry/60 mt-1">December 6, 2026</span>
           </div>
           <div class="envelope-pocket-left"></div>
@@ -578,14 +578,14 @@
               Explore Our Memories ♡
             </a>
             <button onclick="showerPetalsBurst()" class="px-6 py-3 rounded-full text-sm font-semibold bg-white/85 hover:bg-white text-berry border border-sakura shadow-sm transition cursor-pointer">
-              Shower Rose Petals 
+              Shower Rose Petals ✨
             </button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =========================================================================
+    <!-- ==========================================================================
          3. OUR MEMORIES – PHOTO GALLERY (STRICTLY USER-UPLOADED PHOTOS)
          ========================================================================== -->
     <section id="memories" class="py-14 sm:py-20 px-4 sm:px-6">
@@ -593,7 +593,7 @@
         <div class="text-center max-w-2xl mx-auto mb-10">
           <span class="font-script text-2xl sm:text-3xl text-pink-600 block mb-1">Captured Moments</span>
           <h2 class="font-serif text-3xl sm:text-5xl font-bold text-berry mb-4">
-            Our Beautiful Memories Toge=ther ♡
+            Our Beautiful Memories Together ♡
           </h2>
           <p class="text-berry/80 text-base sm:text-lg leading-relaxed">
             Every picture tells a story, every moment becomes a memory, and every memory reminds me how lucky I am to have you.
@@ -613,7 +613,7 @@
             </label>
 
             <span id="photoCounterBadge" class="text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full bg-blush/80 text-berry border border-sakura/50">
-              0 Memories Saved
+              4 Memories Saved
             </span>
           </div>
 
@@ -906,7 +906,7 @@
               For the Loveliest Soul in My Life 🌸
             </p>
             <p class="text-sm sm:text-base text-berry/85">
-              Every rose in this bouquet carries a wish for your smile today and always. Happy Birthday, my bob!
+              Every rose in this bouquet carries a wish for your smile today and always. Happy Birthday, my princess!
             </p>
           </div>
         </div>
@@ -974,7 +974,7 @@
           <!-- Final Heartfelt Wish Text -->
           <div class="max-w-2xl mx-auto space-y-4 font-serif text-xl sm:text-2xl text-berry/95 leading-relaxed mb-9">
             <p>
-              “My wish for you is simple: May you always have reasons to smile, courage to follow your dreams, strength during difficult days, and people who genuinely love you.
+              “My wish for you bob is simple may you always have reasons to smile, courage to follow your dreams, strength during difficult days, and people who genuinely love you.”
             </p>
             <p>
               I hope this new chapter of your life brings you everything you've been praying for.
@@ -1066,15 +1066,42 @@
        1. INITIAL DATA & LOCALSTORAGE PERSISTENCE
        -------------------------------------------------------------------------- */
     const STORAGE_KEYS = {
-      PHOTOS: 'bday_princess_photos_v1',
-      BEST_PHOTO_ID: 'bday_princess_best_photo_v1',
+      PHOTOS: 'bday_princess_photos_v3',
+      BEST_PHOTO_ID: 'bday_princess_best_photo_v3',
       LETTER: 'bday_princess_letter_v1',
       REASONS: 'bday_princess_reasons_v1'
     };
 
+    const DEFAULT_FIXED_PHOTOS = [
+      {
+        id: 'fixed_bob1',
+        src: 'images/bob1.jpg',
+        caption: 'Favortite Memory With You',
+        isFixed: true
+      },
+      {
+        id: 'fixed_bob2',
+        src: 'images/bob2.jpg',
+        caption: 'A Moment I Never Want To Forget',
+        isFixed: true
+      },
+      {
+        id: 'fixed_bob3',
+        src: 'images/bob3.jpg',
+        caption: 'My Favorite Picture Of Us',
+        isFixed: true
+      },
+      {
+        id: 'fixed_bob4',
+        src: 'images/bob4.jpg',
+        caption: 'Every Day With You Is Magic ♡',
+        isFixed: true
+      }
+    ];
+
     const DEFAULT_LOVE_LETTER = `To My Dearest Princess,
 
-Happy Birthday, my love!
+Happy Birthday, my bob, my baby, my girlfriend, my future wife, my world, my love, my sweet girl, my pretty girl, my everything!
 
 First of all, I want to thank you for coming into my life. You are one of the most beautiful blessings I have ever received. I may not always have the perfect words to express how much you mean to me, but I hope you always feel how much I love and appreciate you.
 
@@ -1103,8 +1130,8 @@ Your Booob ♡`;
     ];
 
     let appState = {
-      photos: [],
-      bestPhotoId: null,
+      photos: [...DEFAULT_FIXED_PHOTOS],
+      bestPhotoId: 'fixed_bob4',
       letter: DEFAULT_LOVE_LETTER,
       reasons: [...DEFAULT_REASONS],
       galleryLayout: 'scrapbook',
@@ -1115,10 +1142,19 @@ Your Booob ♡`;
     function loadAppState() {
       try {
         const savedPhotos = localStorage.getItem(STORAGE_KEYS.PHOTOS);
-        if (savedPhotos) appState.photos = JSON.parse(savedPhotos);
+        if (savedPhotos) {
+          const parsed = JSON.parse(savedPhotos);
+          appState.photos = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_FIXED_PHOTOS];
+        } else {
+          appState.photos = [...DEFAULT_FIXED_PHOTOS];
+        }
 
         const savedBest = localStorage.getItem(STORAGE_KEYS.BEST_PHOTO_ID);
-        if (savedBest) appState.bestPhotoId = savedBest;
+        if (savedBest) {
+          appState.bestPhotoId = savedBest;
+        } else {
+          appState.bestPhotoId = 'fixed_bob4';
+        }
 
         const savedLetter = localStorage.getItem(STORAGE_KEYS.LETTER);
         if (savedLetter) appState.letter = savedLetter;
@@ -1291,8 +1327,11 @@ Your Booob ♡`;
 
     function deletePhoto(id) {
       appState.photos = appState.photos.filter((p) => p.id !== id);
+      if (appState.photos.length === 0) {
+        appState.photos = [...DEFAULT_FIXED_PHOTOS];
+      }
       if (appState.bestPhotoId === id) {
-        appState.bestPhotoId = appState.photos.length ? appState.photos[0].id : null;
+        appState.bestPhotoId = appState.photos.length ? appState.photos[0].id : 'fixed_bob1';
       }
       savePhotosToStorage();
       renderGallery();
@@ -1322,33 +1361,9 @@ Your Booob ♡`;
       const counter = document.getElementById('photoCounterBadge');
       counter.textContent = `${appState.photos.length} ${appState.photos.length === 1 ? 'Memory' : 'Memories'} Saved`;
 
-      // If no photos uploaded yet, show 3 romantic Polaroid upload invitation slots (NO stock couple images!)
-      if (appState.photos.length === 0) {
-        const placeholderPrompts = [
-          { label: 'Our First Date / Favorite Smile', tape: 'Memory #1' },
-          { label: 'A Moment I Never Want To Forget', tape: 'Memory #2' },
-          { label: 'My Favorite Picture Of Us', tape: 'Memory #3' }
-        ];
-
-        container.innerHTML = placeholderPrompts.map((slot) => `
-          <label class="polaroid-card cursor-pointer group block">
-            <div class="washi-tape"></div>
-            <div class="aspect-[4/4] rounded-xl bg-gradient-to-br from-blush/65 via-pearl to-lavender/65 border-2 border-dashed border-coralrose/50 flex flex-col items-center justify-center p-6 text-center transition group-hover:border-berry">
-              <div class="w-14 h-14 rounded-full bg-white/90 shadow-sm flex items-center justify-center text-2xl text-pink-500 mb-3 group-hover:scale-110 transition">
-                +
-              </div>
-              <span class="font-serif font-bold text-lg text-berry mb-1">Add Our Photo Here</span>
-              <span class="text-xs text-berry/70">Tap to upload your real picture together</span>
-            </div>
-            <p class="font-hand text-2xl text-center text-berry/80 mt-3">${slot.label}</p>
-            <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
-          </label>
-        `).join('');
-        return;
-      }
-
       container.innerHTML = appState.photos.map((photo, index) => {
         const isBest = photo.id === appState.bestPhotoId;
+        const fallbackSvg = `https://placehold.co/600x600/FFE4EC/591C36?text=${encodeURIComponent(photo.src)}`;
         return `
           <div class="polaroid-card group">
             <div class="washi-tape"></div>
@@ -1356,6 +1371,7 @@ Your Booob ♡`;
             <!-- Photo Frame (Click for Fullscreen Lightbox) -->
             <div onclick="openLightbox(${index})" class="relative aspect-[4/4] rounded-xl overflow-hidden bg-blush/30 cursor-zoom-in">
               <img src="${photo.src}" alt="Our Memory ${index + 1}" loading="lazy"
+                onerror="this.onerror=null; this.src='${fallbackSvg}';"
                 class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
 
               ${isBest ? `
@@ -1401,25 +1417,16 @@ Your Booob ♡`;
 
     function renderBestPhotoFrame() {
       const frame = document.getElementById('bestPhotoFrame');
-      const bestPhoto = appState.photos.find((p) => p.id === appState.bestPhotoId) || appState.photos[0];
+      const bestPhoto = appState.photos.find((p) => p.id === appState.bestPhotoId) || appState.photos[appState.photos.length - 1];
+      const primarySrc = bestPhoto ? bestPhoto.src : 'images/bob4.jpg';
+      const idx = bestPhoto ? appState.photos.findIndex((p) => p.id === bestPhoto.id) : 3;
 
-      if (!bestPhoto) {
-        frame.innerHTML = `
-          <label class="w-full h-full flex flex-col items-center justify-center p-5 text-center cursor-pointer hover:bg-blush/40 transition">
-            <span class="text-4xl mb-2">💑</span>
-            <span class="font-serif font-bold text-lg text-berry">Our Best Picture Together</span>
-            <span class="text-xs text-berry/70 mt-1">Tap to upload our favorite photo</span>
-            <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
-          </label>
-        `;
-      } else {
-        const idx = appState.photos.findIndex((p) => p.id === bestPhoto.id);
-        frame.innerHTML = `
-          <img src="${bestPhoto.src}" alt="Our Best Picture Together"
-            onclick="openLightbox(${idx >= 0 ? idx : 0})"
-            class="w-full h-full object-cover cursor-zoom-in transition duration-500 group-hover:scale-105" />
-        `;
-      }
+      frame.innerHTML = `
+        <img src="${primarySrc}" alt="Our Best Picture Together"
+          onerror="this.onerror=null; this.src='images/bob1.jpg';"
+          onclick="openLightbox(${idx >= 0 ? idx : 0})"
+          class="w-full h-full object-cover cursor-zoom-in transition duration-500 group-hover:scale-105" />
+      `;
     }
 
     function escapeHtml(str) {
@@ -1459,7 +1466,12 @@ Your Booob ♡`;
     function updateLightboxView() {
       const photo = appState.photos[appState.lightboxIndex];
       if (!photo) return;
-      document.getElementById('lightboxImg').src = photo.src;
+      const imgEl = document.getElementById('lightboxImg');
+      imgEl.onerror = function () {
+        this.onerror = null;
+        this.src = `https://placehold.co/800x800/FFE4EC/591C36?text=${encodeURIComponent(photo.src)}`;
+      };
+      imgEl.src = photo.src;
       document.getElementById('lightboxCaption').textContent = photo.caption;
       document.getElementById('lightboxCounter').textContent = `${appState.lightboxIndex + 1} of ${appState.photos.length}`;
     }
